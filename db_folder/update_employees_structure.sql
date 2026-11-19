@@ -17,7 +17,9 @@ ADD COLUMN `pan_number` varchar(20) DEFAULT NULL AFTER `aadhar_number`,
 ADD COLUMN `tds_status` varchar(50) DEFAULT NULL AFTER `pan_number`,
 ADD COLUMN `agreement_valid_date` date DEFAULT NULL AFTER `latest_agreement_valid_date`,
 ADD COLUMN `agreement_end_date` date DEFAULT NULL AFTER `latest_agreement_end_date`,
-ADD COLUMN `contract_fee_revision_amount` decimal(12,2) DEFAULT NULL AFTER `latest_contract_fee_revision_amount`;
+ADD COLUMN `contract_fee_revision_amount` decimal(12,2) DEFAULT NULL AFTER `latest_contract_fee_revision_amount`,
+ADD COLUMN `created_by` varchar(50) DEFAULT NULL AFTER `created_at`,
+ADD COLUMN `updated_by` varchar(50) DEFAULT NULL AFTER `updated_at`;
 
 -- Remove columns that are now handled by separate tables
 -- Note: Be careful with these operations in production - backup data first!

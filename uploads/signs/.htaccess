@@ -1,0 +1,13 @@
+<IfModule mod_headers.c>
+    # Allow cross-origin image requests so the frontend can fetch/embed signatures
+    Header always set Access-Control-Allow-Origin "*"
+    Header always set Access-Control-Allow-Methods "GET, OPTIONS"
+    Header always set Access-Control-Allow-Headers "Authorization, Content-Type"
+</IfModule>
+
+# Ensure OPTIONS requests are handled
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteCond %{REQUEST_METHOD} OPTIONS
+    RewriteRule .* - [R=200]
+</IfModule>

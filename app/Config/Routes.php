@@ -8,6 +8,8 @@ use CodeIgniter\Router\RouteCollection;
 $routes->GET('/', 'Home::index');
 $routes->GET('viewAttachment/(:any)', 'FileUpload::viewAttachment/$1');
 
+$routes->GET('sync_punchlist', 'CronController::syncPunches');
+
 $routes->group('api', ['filter' => 'cors'], function ($routes) {
 
      $routes->POST("register", "Register::index");
@@ -50,6 +52,114 @@ $routes->group('api', ['filter' => 'cors'], function ($routes) {
      $routes->match(['POST', 'options'], "changeMyPass1", "User::changeMyPass1");
      $routes->match(['GET', 'options'], "get_tiny_details_by_id/(:segment)", "User::get_tiny_details_by_id/$1");
      $routes->match(['GET', 'options'], "get_user_details_by_id/(:segment)", "User::get_user_details_by_id/$1");
+     // Consultant Evaluation routes
+     $routes->match(['GET', 'options'], "getEvaluationsListByFilter", "ConsultantEvaluation::getEvaluationsListByFilter");
+     $routes->match(['GET', 'options'], "getSelfEvaluationsListByFilter", "ConsultantEvaluation::getSelfEvaluationsListByFilter", ['filter' => 'jwt']);
+     $routes->match(['GET', 'options'], "getConsultantEvaluation/(:num)", "ConsultantEvaluation::getConsultantEvaluationById/$1");
+     $routes->match(['POST', 'options'], "createConsultantEvaluation", "ConsultantEvaluation::createConsultantEvaluation", ['filter' => 'jwt']);
+     $routes->match(['POST', 'options'], "updateConsultantEvaluation/(:num)", "ConsultantEvaluation::updateConsultantEvaluation/$1", ['filter' => 'jwt']);
+     $routes->match(['DELETE', 'options'], "deleteConsultantEvaluation/(:num)", "ConsultantEvaluation::deleteConsultantEvaluation/$1", ['filter' => 'jwt']);
+     $routes->match(['GET', 'options'], "getConsultantEvaluationQuestions", "ConsultantEvaluation::questions");
+     $routes->match(['GET', 'options'], "getEmployeeDetails/(:segment)", "ConsultantEvaluation::getEmployeeDetails/$1");
+     $routes->match(['GET', 'options'], "consultantSigns", "ConsultantEvaluation::getConsultantSigns", ['filter' => 'jwt']);
+     $routes->match(['POST', 'options'], "consultantSign", "ConsultantEvaluation::createConsultantSign", ['filter' => 'jwt']);
+     $routes->match(['GET', 'OPTIONS'], 'getConsultantEvaluationsByEmpId/(:num)', 'ConsultantEvaluation::getConsultantEvaluationsByEmpId/$1', ['filter' => 'jwt']);
+     // getAdminEvaluationById
+     $routes->match(['GET', 'OPTIONS'], 'getAdminEvaluation/(:num)', 'ConsultantEvaluation::getAdminEvaluationById/$1', ['filter' => 'jwt']);
+     $routes->match(['DELETE', 'OPTIONS'], 'deleteConsultantEvaluation/(:num)', 'ConsultantEvaluation::deleteConsultantEvaluation/$1', ['filter' => 'jwt']);
+
+     $routes->match(['GET', 'OPTIONS'], 'getLabAdminDashboardData', 'ConsultantEvaluation::getLabAdminDashboardData', ['filter' => 'jwt']);
+
+     // checkExistingEvaluation($empCode, $quarter, $year)
+     $routes->match(['GET', 'OPTIONS'], 'checkExistingEvaluation/(:any)/(:any)/(:any)', 'ConsultantEvaluation::checkExistingEvaluation/$1/$2/$3', ['filter' => 'jwt']);
+
+     $routes->match(['GET', 'OPTIONS'], 'getConsultantEvaluationQuestions', 'ConsultantEvaluation::questions', ['filter' => 'jwt']);
+
+     $routes->match(['GET', 'OPTIONS'], 'getSelfEvaluationsListByFilter', 'ConsultantEvaluation::getSelfEvaluationsListByFilter', ['filter' => 'jwt']);
+
+     $routes->match(['GET', 'OPTIONS'], 'getEmployeeDetails/(:any)', 'ConsultantEvaluation::getEmployeeDetails/$1', ['filter' => 'jwt']);
+     // serve sign file with CORS (no auth) for frontend image fetches used in PDF export
+     $routes->match(['GET', 'OPTIONS'], 'getSignFile/(:any)', 'ConsultantEvaluation::getSignFile/$1');
+
+
+     // Consultant Renewal routes
+     $routes->match(['GET', 'OPTIONS'], 'getRenewalListByFilter', 'ConsultantRenewal::getRenewalListByFilter', ['filter' => 'jwt']);
+
+     $routes->match(['GET', 'OPTIONS'], 'getSelfRenewalsListByFilter', 'ConsultantRenewal::getSelfRenewalsListByFilter', ['filter' => 'jwt']);
+
+     $routes->match(['GET', 'OPTIONS'], 'getConsultantRenewal/(:num)', 'ConsultantRenewal::getConsultantRenewalById/$1', ['filter' => 'jwt']);
+
+     $routes->match(['POST', 'OPTIONS'], 'createConsultantRenewal', 'ConsultantRenewal::createConsultantRenewal', ['filter' => 'jwt']);
+
+     $routes->match(['POST', 'OPTIONS'], 'updateConsultantRenewal/(:num)', 'ConsultantRenewal::updateConsultantRenewal/$1', ['filter' => 'jwt']);
+
+     $routes->match(['DELETE', 'OPTIONS'], 'deleteConsultantRenewal/(:num)', 'ConsultantRenewal::deleteConsultantRenewal/$1', ['filter' => 'jwt']);
+
+     $routes->match(['GET', 'OPTIONS'], 'getConsultantRenewalQuestions', 'ConsultantRenewal::questions', ['filter' => 'jwt']);
+
+     $routes->match(['GET', 'OPTIONS'], 'getRenewalEmployeeDetails/(:any)', 'ConsultantRenewal::getEmployeeDetails/$1', ['filter' => 'jwt']);
+
+     $routes->match(
+          ['GET', 'OPTIONS'],
+          'checkExistingRenewal/(:any)/(:any)',
+          'ConsultantRenewal::checkExistingRenewal/$1/$2',
+          ['filter' => 'jwt']
+     );
+
+     $routes->match(
+          ['GET', 'OPTIONS'],
+          'getAdminRenewal/(:num)',
+          'ConsultantRenewal::getAdminRenewalById/$1',
+          ['filter' => 'jwt']
+     );
+
+     $routes->match(
+          ['GET', 'OPTIONS'],
+          'getRenewalLabAdminDashboardData',
+          'ConsultantRenewal::getLabAdminDashboardData',
+          ['filter' => 'jwt']
+     );
+
+     // Consultant renewal signs
+     $routes->match(
+          ['GET', 'OPTIONS'],
+          'renewalSigns',
+          'ConsultantRenewal::getConsultantSigns',
+          ['filter' => 'jwt']
+     );
+
+     $routes->match(
+          ['POST', 'OPTIONS'],
+          'renewalSign',
+          'ConsultantRenewal::createConsultantSign',
+          ['filter' => 'jwt']
+     );
+
+     $routes->match(
+          ['DELETE', 'OPTIONS'],
+          'renewalSign/(:num)',
+          'ConsultantRenewal::deleteConsultantSign/$1',
+          ['filter' => 'jwt']
+     );
+
+     // Public sign-file endpoint used for PDF/image loading
+     $routes->match(
+          ['GET', 'OPTIONS'],
+          'getRenewalSignFile/(:any)',
+          'ConsultantRenewal::getSignFile/$1'
+     );
+     // Get all doctors allowed for assessment
+     $routes->match(['GET', 'OPTIONS'], 'getDoctorsAllowedForAssessment', 'ConsultantRenewal::getDoctorsAllowedForAssessment', ['filter' => 'jwt']);
+     // Get specific doctor allowed for assessment
+     $routes->match(['GET', 'OPTIONS'], 'getDoctorsAllowedForAssessment/(:num)', 'ConsultantRenewal::getDoctorsAllowedForAssessment/$1', ['filter' => 'jwt']);
+
+     $routes->match(['GET', 'OPTIONS'], 'getDoctorsAllowedForRenewal', 'ConsultantRenewal::getDoctorsAllowedForRenewal', ['filter' => 'jwt']);
+     // Get specific doctor allowed for assessment
+     $routes->match(['GET', 'OPTIONS'], 'getDoctorsAllowedForRenewal/(:num)', 'ConsultantRenewal::getDoctorsAllowedForRenewal/$1', ['filter' => 'jwt']);
+
+     // Proxy to serve uploaded sign images with CORS headers for PDF generation
+     $routes->match(['GET', 'options'], "proxyImage", "ProxyImage::image");
+     $routes->match(['DELETE', 'options'], "consultantSign/(:num)", "ConsultantEvaluation::deleteConsultantSign/$1", ['filter' => 'jwt']);
      $routes->match(['POST', 'options'], "check_user_otp", "User::check_user_otp");
      $routes->match(['GET', 'options'], "get_details_by_id_tokenless/(:segment)", "User::get_details_by_id_tokenless/$1");
      $routes->match(['GET', 'options'], "questions_by_id_tokenless/(:segment)", "User::questions_by_id_tokenless/$1");
@@ -768,6 +878,24 @@ $routes->group('api', ['filter' => 'cors'], function ($routes) {
      $routes->match(['GET', 'OPTIONS'], 'getEmployeesWithLeaveApplicable', 'NewUser::getEmployeesWithLeaveApplicable', ['filter' => 'jwt']);
 
      $routes->match(['GET', 'OPTIONS'], 'findMissingEmployeesCodes', 'NewUser::findMissingEmployeesCodes', ['filter' => 'jwt']);
+
+     // routes for Specialty (public) - return list for dropdowns
+     $routes->match(['GET', 'OPTIONS'], 'getSpecialities', 'NewUser::getSpecialities');
+
+     $routes->match(['POST', 'OPTIONS'], 'importLabConsultants', 'NewUser::importLabConsultants', ['filter' => 'jwt']);
+
+     // routes for allEmployees()
+
+     $routes->match(['GET', 'OPTIONS'], 'allEmployees', 'NewUser::allEmployees');
+     // getPhEmployeesList()
+     $routes->match(['GET', 'OPTIONS'], 'getPhEmployeesList', 'NewUser::getPhEmployeesList');
+     // insertCompanyDetails()
+     $routes->match(['POST', 'OPTIONS'], 'insertCompanyDetails', 'NewUser::insertCompanyDetails', ['filter' => 'jwt']);
+     // insertOUName()
+     $routes->match(['POST', 'OPTIONS'], 'insertOUName', 'NewUser::insertOUName', ['filter' => 'jwt']);
+
+     // insertAllOtherDataToNewEmpMaster
+     $routes->match(['POST', 'OPTIONS'], 'insertAllOtherDataToNewEmpMaster', 'NewUser::insertAllOtherDataToNewEmpMaster', ['filter' => 'jwt']);
 
      $routes->match(['POST', 'OPTIONS'], 'assessment_form', 'User::assessment_form', ['filter' => 'jwt']);
 

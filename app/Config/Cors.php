@@ -25,7 +25,13 @@ class Cors extends BaseConfig
       *  }
       */
      public array $default = [
-          'allowedOrigins' => ['http://localhost:3000', 'http://localhost:3001', 'https://hrms.vdcapp.in'],
+          'allowedOrigins' => [
+               'http://localhost:3000',
+               'http://localhost:3001',
+               'http://192.168.61.9:3000',
+               'http://192.168.61.9:3001',
+               'https://hrms.vdcapp.in'
+          ],
           'allowedOriginsPatterns' => [],
           'supportsCredentials' => true,
           'allowedHeaders' => ['Authorization', 'Content-Type', 'X-Requested-With', 'Accept', 'Origin'],

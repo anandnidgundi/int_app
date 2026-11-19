@@ -1736,6 +1736,7 @@ class DutyRoster extends BaseController
                ->where('attendance_date >=', $startDate)
                ->where('attendance_date <=', $endDate)
                ->orderBy('attendance_date', 'ASC')
+               ->orderBy('updatedDTM', 'DESC')
                ->findAll();
 
           return $this->respond(['status' => 200, 'error' => null, 'data' => $data]);

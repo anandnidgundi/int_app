@@ -55,6 +55,22 @@ abstract class BaseController extends Controller
           // Do Not Edit This Line
           parent::initController($request, $response, $logger);
 
+          // --- CORS support: allow frontend to call API from different origin during development ---
+          // Set permissive defaults; adjust origin for production.
+          $this->response->setHeader('Access-Control-Allow-Origin', '*');
+          $this->response->setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS, PUT, DELETE');
+          $this->response->setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Requested-With, Accept');
+
+          // If this is a preflight OPTIONS request, send an empty 200 response and exit early.
+          // This prevents 404s for OPTIONS requests from the browser.
+          $method = $this->request->getMethod(true);
+          if (strtoupper($method) === 'OPTIONS') {
+               $this->response->setStatusCode(200);
+               // send headers and end execution for preflight
+               $this->response->send();
+               exit;
+          }
+
           // Preload any models, libraries, etc, here.
 
           // E.g.: $this->session = service('session');
@@ -72,6 +88,9 @@ abstract class BaseController extends Controller
      {
 
           if (!class_exists('App\\Services\\JwtService')) {
+               $this->response->setHeader('Access-Control-Allow-Origin', '*');
+               $this->response->setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS, PUT, DELETE');
+               $this->response->setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Requested-With, Accept');
                return $this->response->setJSON(['error' => 'JwtService class not found'])->setStatusCode(500);
           }
           $authorizationHeader = $this->request->header('Authorization')?->getValue();
@@ -79,6 +98,9 @@ abstract class BaseController extends Controller
           $result = $jwtService->validateToken($authorizationHeader);
 
           if (isset($result['error'])) {
+               $this->response->setHeader('Access-Control-Allow-Origin', '*');
+               $this->response->setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS, PUT, DELETE');
+               $this->response->setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Requested-With, Accept');
                return $this->response->setJSON(['error' => $result['error']])->setStatusCode($result['status'] ?? 401);
           }
           return $result['data'];

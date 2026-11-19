@@ -5,6 +5,7 @@ namespace App\Controllers;
 use App\Models\UserModel;
 use App\Models\NewUserModel;
 use App\Models\NewEmployeeMasterModel;
+use App\Models\SpecialityModel;
 use CodeIgniter\API\ResponseTrait;
 use App\Controllers\BaseController;
 
@@ -15,10 +16,340 @@ class NewUser extends BaseController
      use ResponseTrait;
 
      protected $newEmployeeMasterModel;
+     protected $userModel;
+     protected $newUserModel;
 
      public function __construct()
      {
           $this->newEmployeeMasterModel = new NewEmployeeMasterModel();
+          $this->userModel = new UserModel();
+          $this->newUserModel = new NewUserModel();
+     }
+
+     // total employees details
+     public function allEmployees()
+     {
+          $totalEmployees = $this->newUserModel->getAllEmployeeList();
+          return $this->respond(['allEmployees' => $totalEmployees, 'STATUS' => true], 200);
+     }
+     public function getPhEmployeesList()
+     {
+          $phEmployees = $this->newUserModel->getPhEmployeesList();
+          return $this->respond(['phEmployees' => $phEmployees, 'STATUS' => true], 200);
+     }
+
+     // insert company details into employees table and new_emp_master table
+     public function insertCompanyDetails()
+     {
+          try {
+               // fetch ph employees 
+               $phEmployees = $this->newUserModel->getPhEmployeesList();
+               $allEmployees = $this->newUserModel->getAllEmployeeList();
+
+               if (empty($allEmployees)) {
+                    return $this->respond([
+                         'status' => true,
+                         'updated' => 0,
+                         'message' => 'No employees found'
+                    ], 200);
+               }
+
+               // Prepare lookup for PH employee codes
+               $phCodes = array_column($phEmployees, 'employee_code');
+               $updatedCount = 0;
+               $errors = [];
+
+               // filter ph employees from all employees and update company details in employees table
+               foreach ($allEmployees as $employee) {
+                    $empCode = $employee['employee_code'] ?? null;
+                    if (empty($empCode)) {
+                         continue;
+                    }
+
+                    // if ph employee then update company name should be PH Diagnostics Centre else other company name should be 'Vijaya Diagnostic Centre Limited'
+                    $companyName = in_array($empCode, $phCodes) ? 'PH Diagnostics Centre' : 'Vijaya Diagnostic Centre Limited';
+
+                    $result = $this->newUserModel->updateEmployee($empCode, ['company' => $companyName], ['company' => $companyName]);
+
+                    // record success or error depending on model response
+                    if ($result === false) {
+                         $errors[] = ['employee_code' => $empCode, 'error' => 'Update failed'];
+                    } else {
+                         $updatedCount++;
+                    }
+               }
+
+               return $this->respond([
+                    'status' => true,
+                    'updated' => $updatedCount,
+                    'errors' => $errors
+               ], 200);
+          } catch (\Exception $e) {
+               log_message('error', 'Error in insertCompanyDetails: ' . $e->getMessage());
+               return $this->respond([
+                    'status' => false,
+                    'message' => 'Error updating company details: ' . $e->getMessage()
+               ], 500);
+          }
+     }
+
+     // function to fetch all employee details from employees table  and insert only company value into ou_name field of new_emp_master table in travelapp database
+     public function insertOUName()
+     {
+          try {
+               $employees = $this->newUserModel->getAllEmployeeList();
+
+               if (empty($employees)) {
+                    return $this->respond([
+                         'status' => true,
+                         'updated' => 0,
+                         'message' => 'No employees found'
+                    ], 200);
+               }
+
+               $updatedCount = 0;
+               $errors = [];
+               $travelDB = \Config\Database::connect('travelapp');
+
+               foreach ($employees as $employee) {
+                    $empCode = $employee['employee_code'] ?? null;
+                    if (empty($empCode)) {
+                         continue;
+                    }
+
+                    $company = $employee['company'] ?? null;
+                    if (empty($company)) {
+                         continue;
+                    }
+
+                    $result = $travelDB->table('new_emp_master')->where('emp_code', $empCode)->update(['ou_name' => $company]);
+
+                    // record success or error depending on model response
+                    if ($result === false) {
+                         $errors[] = ['employee_code' => $empCode, 'error' => 'Update failed'];
+                    } else {
+                         $updatedCount++;
+                    }
+               }
+
+               return $this->respond([
+                    'status' => true,
+                    'updated' => $updatedCount,
+                    'errors' => $errors
+               ], 200);
+          } catch (\Exception $e) {
+               log_message('error', 'Error in insertOUName: ' . $e->getMessage());
+               return $this->respond([
+                    'status' => false,
+                    'message' => 'Error updating OU names: ' . $e->getMessage()
+               ], 500);
+          }
+     }
+
+     public function insertAllOtherDataToNewEmpMaster()
+     {
+          try {
+               $employees = $this->newUserModel->getAllEmployeeList();
+
+               if (empty($employees)) {
+                    return $this->respond([
+                         'status' => true,
+                         'updated' => 0,
+                         'message' => 'No employees found'
+                    ], 200);
+               }
+
+               $updatedCount = 0;
+               $errors = [];
+               $travelDB = \Config\Database::connect('travelapp');
+
+               foreach ($employees as $employee) {
+
+                    $empCode = trim($employee['employee_code'] ?? '');
+
+                    if (!$empCode) {
+                         continue;
+                    }
+
+                    try {
+
+                         $fname = trim($employee['employee_name'] ?? '');
+                         $mname = '';
+                         $lname = '';
+                         if (
+                              $employee['separation_status'] == 'Terminated' || $employee['separation_status'] == 'Abscond'
+                              || $employee['separation_status'] == 'Maternity Leave(Abscond)' || $employee['separation_status'] == 'End of Contract'
+                         ) {
+                              $active = 'Inactive';
+                         } else {
+                              $active = 'Active';
+                         }
+
+                         $data = [
+                              'fname'         => $fname,
+                              'mname'         => $mname,
+                              'lname'         => $lname,
+                              'comp_name'     => trim($fname . ' ' . $mname . ' ' . $lname),
+                              'doj'           => $employee['joining_date'] ?? null,
+                              'dob'           => $employee['dob'] ?? null,
+                              'gender'        => $employee['gender'] ?? null,
+                              'dept_name'     => $employee['department'] ?? null,
+                              'location_name' => $employee['location_name'] ?? null,
+                              'active'        => $active
+                         ];
+
+                         $travelDB->table('new_emp_master')
+                              ->where('emp_code', $empCode)
+                              ->update($data);
+
+                         if ($travelDB->affectedRows() > 0) {
+                              $updatedCount++;
+                         }
+                    } catch (\Throwable $e) {
+
+                         $errors[] = [
+                              'employee_code' => $empCode,
+                              'error' => $e->getMessage()
+                         ];
+                    }
+               }
+
+               return $this->respond([
+                    'status' => true,
+                    'updated' => $updatedCount,
+                    'errors' => $errors
+               ], 200);
+          } catch (\Exception $e) {
+               log_message('error', 'Error in insert all Data: ' . $e->getMessage());
+               return $this->respond([
+                    'status' => false,
+                    'message' => 'Error updating all Data: ' . $e->getMessage()
+               ], 500);
+          }
+     }
+
+
+     //fetch all details from lab_consultant_data and insert into employees table
+     public function importLabConsultants()
+     {
+          try {
+               $db = \Config\Database::connect();
+               $labConsultants = $db->table('lab_consultant_data')->get()->getResultArray();
+
+               if (empty($labConsultants)) {
+                    return $this->respond([
+                         'status' => false,
+                         'message' => 'No lab consultant data found'
+                    ], 404);
+               }
+
+               $created = 0;
+               $updated = 0;
+               $skipped = 0;
+               $errors = [];
+               $updatedCodes = [];
+               $createdCodes = [];
+
+               $this->newUserModel->skipValidation(true);
+
+               foreach ($labConsultants as $consultant) {
+                    $employeeCode = trim((string) ($consultant['emp_code'] ?? ''));
+                    $employeeName = trim((string) ($consultant['emp_name'] ?? ''));
+
+                    if ($employeeCode === '' || $employeeName === '') {
+                         $skipped++;
+                         $errors[] = ['employee_code' => $consultant['emp_code'] ?? null, 'error' => 'Missing required fields'];
+                         continue;
+                    }
+
+                    $data = [
+                         'employee_code' => $employeeCode,
+                         'employee_name' => $employeeName,
+                         'email' => trim((string) ($consultant['email'] ?? '')),
+                         'mail' => trim((string) ($consultant['email'] ?? '')),
+                         'mobile' => trim((string) ($consultant['mobile'] ?? '')),
+                         'designation_name' => trim((string) ($consultant['designation'] ?? '')),
+                         'department_category' => trim((string) ($consultant['department'] ?? '')),
+                         'location_name' => trim((string) ($consultant['branch'] ?? '')),
+                         'reporting_manager_empcode' => trim((string) ($consultant['Reporting_Manager_Code'] ?? '')),
+                         'shift_description' => trim((string) ($consultant['shift'] ?? '')),
+                         'employment_type' => trim((string) ($consultant['employment_type'] ?? '')),
+                         'joining_date' => !empty($consultant['doj']) ? date('Y-m-d', strtotime($consultant['doj'])) : null,
+                         'speciality' => trim((string) ($consultant['speciality'] ?? '')),
+                         'work_type' => trim((string) ($consultant['work_type'] ?? '')),
+                         'is_assessment' => 'Y',
+                         'emp_type' => 'DOCTOR'
+                    ];
+
+                    if ($existing = $this->newUserModel->where('employee_code', $employeeCode)->first()) {
+                         // Update using the primary key emp_id, not the employee_code field value.
+                         if ($this->newUserModel->update($existing['emp_id'], $data)) {
+                              $updated++;
+                              $updatedCodes[] = $employeeCode;
+                         } else {
+                              $skipped++;
+                              $errors[] = [
+                                   'employee_code' => $employeeCode,
+                                   'error' => 'Update failed',
+                                   'validation_errors' => $this->newUserModel->errors()
+                              ];
+                         }
+                    } else {
+                         if ($this->newUserModel->insert($data) !== false) {
+                              $created++;
+                              $createdCodes[] = $employeeCode;
+                         } else {
+                              $skipped++;
+                              $errors[] = [
+                                   'employee_code' => $employeeCode,
+                                   'error' => 'Insert failed',
+                                   'validation_errors' => $this->newUserModel->errors()
+                              ];
+                         }
+                    }
+               }
+
+               return $this->respond([
+                    'status' => true,
+                    'message' => 'Lab consultant import completed',
+                    'created' => $created,
+                    'created_codes' => $createdCodes,
+                    'updated' => $updated,
+                    'updated_codes' => $updatedCodes,
+                    'skipped' => $skipped,
+                    'errors' => $errors
+               ], 200);
+          } catch (\Exception $e) {
+               log_message('error', 'Error importing lab consultants: ' . $e->getMessage());
+               return $this->respond([
+                    'status' => false,
+                    'message' => 'Error importing lab consultants: ' . $e->getMessage()
+               ], 500);
+          }
+     }
+
+     // Speciality list for dropdown
+     public function getSpecialities()
+     {
+          try {
+               $this->validateAuthorization();
+
+               $specialityModel = new SpecialityModel();
+               // Table has only `id` and `speciality` columns — select those and order by `speciality`
+               $specialities = $specialityModel->select('id, speciality')->orderBy('speciality', 'ASC')->findAll();
+
+               return $this->respond([
+                    'status' => true,
+                    'count' => count($specialities),
+                    'data' => $specialities
+               ], 200);
+          } catch (\Exception $e) {
+               log_message('error', 'Error fetching specialities: ' . $e->getMessage());
+               return $this->respond([
+                    'status' => false,
+                    'message' => 'Error fetching specialities: ' . $e->getMessage()
+               ], 500);
+          }
      }
 
      public function getEmployeesWithoutUsers()
@@ -514,6 +845,9 @@ class NewUser extends BaseController
                'split_shift',
                'resignation_reason',
                'work_type',
+               'is_assessment',
+               'is_renewal',
+               'speciality'
           ];
 
           $filteredData = [];
@@ -786,6 +1120,8 @@ class NewUser extends BaseController
                try {
                     // Create basic employee record
                     $basicEmployeeData = $this->filterBasicEmployeeData($employeeData);
+                    $basicEmployeeData['created_by'] = $user;
+                    $basicEmployeeData['updated_by'] = $user;
 
                     try {
                          $empId = $newUserModel->insert($basicEmployeeData, true);
@@ -884,15 +1220,15 @@ class NewUser extends BaseController
                          'fname'            => $fname,
                          'mname'            => $mname,
                          'lname'            => $lname,
-                         'comp_name'        => $basicEmployeeData['company'] ?? null,
+                         'comp_name'        => $basicEmployeeData['employee_name'] ?? null,
                          'doj'              => !empty($basicEmployeeData['joining_date']) ? date('Y-m-d', strtotime($basicEmployeeData['joining_date'])) : null,
                          'dob'              => !empty($basicEmployeeData['dob']) ? date('Y-m-d', strtotime($basicEmployeeData['dob'])) : null,
                          'gender'           => $basicEmployeeData['gender'] ?? ($employeeData['gender'] ?? null),
                          'mail_id'          => $basicEmployeeData['mail'] ?? $basicEmployeeData['email'] ?? null,
                          'report_mngr'      => $basicEmployeeData['reporting_manager_empcode'] ?? $basicEmployeeData['reporting_manager_name'] ?? null,
                          'function_mngr'    => $basicEmployeeData['functional_manager_name'] ?? null,
-                         'ou_name'          => $basicEmployeeData['main_department'] ?? null,
-                         'dept_name'        => $basicEmployeeData['department'] ?? null,
+                         'ou_name'          => $basicEmployeeData['company'] ?? null,
+                         'dept_name'        => $basicEmployeeData['main_department'] ?? null,
                          'location_name'    => $basicEmployeeData['location_name'] ?? $basicEmployeeData['locationName'] ?? null,
                          'designation_name' => $basicEmployeeData['designation_name'] ?? $basicEmployeeData['designation'] ?? null,
                          'grade'            => $basicEmployeeData['grade_name'] ?? null,
@@ -935,20 +1271,57 @@ class NewUser extends BaseController
                          'reminder'         => $basicEmployeeData['reminder'] ?? 'N',
                          'is_radiology_doctor' => $basicEmployeeData['is_radiology_doctor'] ?? 'N', // will be updated from profile API if needed
                          'isPETCTadmin'     => $basicEmployeeData['isPETCTadmin'] ?? 'N',           // will be updated from profile API if needed
+                         'is_hrms_doct'     => 'Y',
+                         'sub_dept'            => $basicEmployeeData['sub_department'] ?? null,
                     ];
 
-                    $this->newEmployeeMasterModel->insert($masterData);
+                    // $this->newEmployeeMasterModel->insert($masterData);
 
-                    $insertResult = $this->newEmployeeMasterModel->insert($masterData);
+                    // $insertResult = $this->newEmployeeMasterModel->insert($masterData);
 
-                    if (!$insertResult) {
-                         $dbError = $this->newEmployeeMasterModel->db->error();
-                         $validationErrors = $this->newEmployeeMasterModel->errors();
-                         log_message('error', 'new_emp_master insert failed. data: ' . json_encode($masterData));
-                         log_message('error', 'new_emp_master validation errors: ' . json_encode($validationErrors));
-                         log_message('error', 'new_emp_master DB error: ' . json_encode($dbError));
-                         throw new \Exception('Failed to insert into new_emp_master: ' . ($dbError['message'] ?? 'unknown'));
+                    // if (!$insertResult) {
+                    //      $dbError = $this->newEmployeeMasterModel->db->error();
+                    //      $validationErrors = $this->newEmployeeMasterModel->errors();
+                    //      log_message('error', 'new_emp_master insert failed. data: ' . json_encode($masterData));
+                    //      log_message('error', 'new_emp_master validation errors: ' . json_encode($validationErrors));
+                    //      log_message('error', 'new_emp_master DB error: ' . json_encode($dbError));
+                    //      throw new \Exception('Failed to insert into new_emp_master: ' . ($dbError['message'] ?? 'unknown'));
+                    // }
+
+                    // Check if emp_code already exists
+                    $existingMasterRecord = $this->newEmployeeMasterModel
+                         ->where('emp_code', $masterData['emp_code'])
+                         ->first();
+
+                    if ($existingMasterRecord) {
+                         // Record exists, update it
+                         $updateResult = $this->newEmployeeMasterModel
+                              ->update($existingMasterRecord['id'], $masterData);
+
+                         if (!$updateResult) {
+                              $dbError = $this->newEmployeeMasterModel->db->error();
+                              $validationErrors = $this->newEmployeeMasterModel->errors();
+                              log_message('error', 'new_emp_master update failed. data: ' . json_encode($masterData));
+                              log_message('error', 'new_emp_master validation errors: ' . json_encode($validationErrors));
+                              log_message('error', 'new_emp_master DB error: ' . json_encode($dbError));
+                              throw new \Exception('Failed to update in new_emp_master: ' . ($dbError['message'] ?? 'unknown'));
+                         }
+                         log_message('debug', 'new_emp_master updated for emp_code: ' . $masterData['emp_code']);
+                    } else {
+                         // Record doesn't exist, insert it
+                         $insertResult = $this->newEmployeeMasterModel->insert($masterData);
+
+                         if (!$insertResult) {
+                              $dbError = $this->newEmployeeMasterModel->db->error();
+                              $validationErrors = $this->newEmployeeMasterModel->errors();
+                              log_message('error', 'new_emp_master insert failed. data: ' . json_encode($masterData));
+                              log_message('error', 'new_emp_master validation errors: ' . json_encode($validationErrors));
+                              log_message('error', 'new_emp_master DB error: ' . json_encode($dbError));
+                              throw new \Exception('Failed to insert into new_emp_master: ' . ($dbError['message'] ?? 'unknown'));
+                         }
+                         log_message('debug', 'new_emp_master inserted with emp_code: ' . $masterData['emp_code']);
                     }
+
 
                     $this->logActivity('Employee Created', NULL, $masterData);
                     return $this->respond([
@@ -1021,7 +1394,8 @@ class NewUser extends BaseController
                     'Active_Inactive' => $employeeData['status'] == 'Active' ? 'Active' : 'Inactive',
                     'status' => $employeeData['status'] == 'Active' ? 'A' : 'I',
                     'isDeleted' => $employeeData['status'] == 'Active' ? 'N' : 'Y',
-                    'updated_at' => date('Y-m-d H:i:s')
+                    'updated_at' => date('Y-m-d H:i:s'),
+                    'updated_by' => $user
                ];
                $newUserModel->update($primaryKey, $updateData);
                $this->logActivity('Employee Status Updated', $user, $updateData);
@@ -1713,6 +2087,10 @@ class NewUser extends BaseController
                          ->orLike('employee_code', $search)
                          ->orLike('email', $search)
                          ->orLike('mobile', $search)
+                         ->orLike('emp_type', $search)
+                         ->orLike('designation', $search)
+                         ->orLike('department', $search)
+                         ->orLike('position', $search)
                          ->groupEnd();
                }
 
@@ -1944,7 +2322,6 @@ class NewUser extends BaseController
                     $emp['experiences'] = $allExperiences[$empId] ?? [];
                     $emp['educations'] = $allEducations[$empId] ?? [];
                }
-
                return $this->respond([
                     'status' => true,
                     'data' => $employees,
@@ -2034,7 +2411,6 @@ class NewUser extends BaseController
      {
           try {
                $userDetails = $this->validateAuthorization();
-
                if (!$empCode) {
                     return $this->respond([
                          'status' => false,
@@ -2597,6 +2973,7 @@ class NewUser extends BaseController
                     // Update basic employee record
                     $basicEmployeeData = $this->filterBasicEmployeeData($employeeData);
                     $basicEmployeeData['updated_at'] = date('Y-m-d H:i:s');
+                    $basicEmployeeData['updated_by'] = $user;
 
                     // Remove employee_code if it's the same as existing to avoid unique constraint
                     if (
@@ -2678,15 +3055,15 @@ class NewUser extends BaseController
                          'fname'            => $fname,
                          'mname'            => $mname,
                          'lname'            => $lname,
-                         'comp_name'        => $basicEmployeeData['company'] ?? $employeeData['company'] ?? null,
+                         'comp_name'        => $basicEmployeeData['employee_name'] ?? $employeeData['employee_name'] ?? null,
                          'doj'              => !empty($basicEmployeeData['joining_date']) ? date('Y-m-d', strtotime($basicEmployeeData['joining_date'])) : (!empty($employeeData['joining_date']) ? date('Y-m-d', strtotime($employeeData['joining_date'])) : null),
                          'dob'              => !empty($basicEmployeeData['dob']) ? date('Y-m-d', strtotime($basicEmployeeData['dob'])) : (!empty($employeeData['dob']) ? date('Y-m-d', strtotime($employeeData['dob'])) : null),
                          'gender'           => $basicEmployeeData['gender'] ?? $employeeData['gender'] ?? null,
                          'mail_id'          => $basicEmployeeData['mail'] ?? $basicEmployeeData['email'] ?? $employeeData['email'] ?? null,
                          'report_mngr'      => $basicEmployeeData['reporting_manager_empcode'] ?? $basicEmployeeData['reporting_manager_name'] ?? $employeeData['reporting_manager_empcode'] ?? null,
                          'function_mngr'    => $basicEmployeeData['functional_manager_name'] ?? $employeeData['functional_manager_name'] ?? null,
-                         'ou_name'          => $basicEmployeeData['main_department'] ?? $employeeData['main_department'] ?? null,
-                         'dept_name'        => $basicEmployeeData['department'] ?? $employeeData['department'] ?? null,
+                         'ou_name'          => $basicEmployeeData['company'] ?? $employeeData['company'] ?? null,
+                         'dept_name'        => $basicEmployeeData['main_department'] ?? $employeeData['main_department'] ?? null,
                          'location_name'    => $basicEmployeeData['location_name'] ?? $basicEmployeeData['locationName'] ?? $employeeData['location_name'] ?? null,
                          'designation_name' => $basicEmployeeData['designation_name'] ?? $basicEmployeeData['designation'] ?? $employeeData['designation'] ?? null,
                          'grade'            => $basicEmployeeData['grade_name'] ?? $employeeData['grade_name'] ?? null,
@@ -2709,6 +3086,8 @@ class NewUser extends BaseController
                          'bank_acnum'       => $basicEmployeeData['bank_account_number'] ?? $employeeData['bank_account_number'] ?? null,
                          'ifsc_code'        => $basicEmployeeData['ifsc_code'] ?? $employeeData['ifsc_code'] ?? null,
                          'failed_attempts'  => 0,
+                         'is_hrms_doct'     => 'Y',
+                         'sub_dept'            => $basicEmployeeData['sub_department'] ?? null,
                     ];
 
                     // Log employee code

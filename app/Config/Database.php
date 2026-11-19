@@ -57,9 +57,9 @@ class Database extends Config
                $this->secondary = [
                     'DSN'      => '',
                     'hostname' => env('database.secondary.hostname', 'localhost'),
-                    'username' => env('database.secondary.username', 'phhr_payroll'),
-                    'password' => env('database.secondary.password', ''),
-                    'database' => env('database.secondary.database', 'phhr_payroll'),
+                    'username' => env('database.secondary.username', 'vdcapp2_vdc'),
+                    'password' => env('database.secondary.password', 'Vdc123$%^&*()'),
+                    'database' => env('database.secondary.database', 'vdcapp2_vdc'),
                     'DBDriver' => env('database.secondary.DBDriver', 'MySQLi'),
                     'DBPrefix' => '',
                     'pConnect' => false,

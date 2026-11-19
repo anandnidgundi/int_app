@@ -347,7 +347,7 @@ class DutyRosterModel extends Model
                ->where('UserId', $employee_code)
                ->where('DATE(LogDate) >=', $startOfMonth)
                ->where('DATE(LogDate) <=', $endOfMonth)
-               ->where('status', '1')
+               // ->where('status', '1')
                ->groupBy('DATE(LogDate)')
                ->orderBy('DATE(LogDate)', 'ASC')
                ->get();
@@ -580,7 +580,7 @@ class DutyRosterModel extends Model
                ->where('UserId', $employee_code)
                ->where('DATE(LogDate) >=', $startOfMonth)
                ->where('DATE(LogDate) <=', $endOfMonth)
-               ->where('status', '1')
+               // ->where('status', '1')
                ->orderBy('LogDate', 'ASC')
                ->get();
 
@@ -778,7 +778,7 @@ class DutyRosterModel extends Model
           $query = $builder->select('LogDate')
                ->where('UserId', $employee_code)
                ->where('DATE(LogDate)', $date)
-               ->where('status', '1')
+               // ->where('status', '1')
                ->orderBy('LogDate', 'ASC')
                ->get();
 

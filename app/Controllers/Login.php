@@ -96,7 +96,7 @@ class Login extends BaseController
           }
 
           $iat = time();
-          $exp = $iat + (13 * 3600); // Token valid for 13 hours
+          $exp = $iat + (1 * 3600); // Token valid for 1 hours
 
 
 

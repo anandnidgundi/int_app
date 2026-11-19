@@ -75,8 +75,13 @@ class NewUserModel extends Model
           'emergency_contact',
           'split_shift',
           'resignation_reason',
-          'work_type'
-
+          'work_type',
+          'created_by',
+          'updated_by',
+          'is_assessment',
+          'is_renewal',
+          'speciality',
+          'display_status'
      ];
 
      protected $useTimestamps = true;
@@ -108,6 +113,69 @@ class NewUserModel extends Model
           return $this->db->table('login_sessions')->countAllResults();
      }
 
+     // Get employee details by emp_code from both employees and new_emp_master tables
+     public function getAllEmployeeList()
+     {
+
+          $traveldb = \Config\Database::connect('travelapp');
+          $defaultdb = \Config\Database::connect();
+          // Use the default DB's `employees` table as the primary table so the query runs
+          // under the default DB user (which has permission for that DB). Join the
+          // travelapp `new_emp_master` table via a fully-qualified name.
+          $defaultEmployeesTable = 'employees';
+          $traveldbName = $traveldb->database;
+          $builder = $defaultdb->table($defaultEmployeesTable . ' e');
+          // $builder->join($traveldbName . '.new_emp_master c', 'c.emp_code = e.employee_code', 'left');
+          // select all columns from employees and new_emp_master
+          $builder->select('e.* ');
+          $query = $builder->get();
+          return $query->getResultArray();
+     }
+
+     // get ph employees list whose emp_code is starting with 5 and greter than 50000000 and less than 60000000
+     public function getPhEmployeesList()
+     {
+          $builder = $this->db->table('employees');
+          $builder->where('employee_code >', 5000000);
+          $builder->where('employee_code <', 6000000);
+          $query = $builder->get();
+          return $query->getResultArray();
+     }
+
+     // update employee details by emp_code in employees table and new_emp_master table
+     public function updateEmployee($empCode, $defaultDbData, $traveldbdata)
+     {
+          $traveldb = \Config\Database::connect('travelapp');
+          $defaultdb = \Config\Database::connect();
+          $builder = $defaultdb->table('employees');
+          $builder->where('employee_code', $empCode);
+          $builder->update($defaultDbData);
+          // $builder = $traveldb->table('new_emp_master');
+          // $builder->where('emp_code', $empCode);
+          // $builder->update($traveldbdata);
+          return true;
+     }
+
+
+
+     public function getEmployeeDetails($empCode)
+     {
+          $traveldb = \Config\Database::connect('travelapp');
+          $defaultdb = \Config\Database::connect();
+          // Use the default DB's `employees` table as the primary table so the query runs
+          // under the default DB user (which has permission for that DB). Join the
+          // travelapp `new_emp_master` table via a fully-qualified name.
+          $defaultEmployeesTable = 'employees';
+          $traveldbName = $traveldb->database;
+          $builder = $defaultdb->table($defaultEmployeesTable . ' e');
+          $builder->join($traveldbName . '.new_emp_master c', 'c.emp_code = e.employee_code', 'left');
+          // select all columns from employees and new_emp_master
+          $builder->select('e.*, c.*');
+          // match emp_code in either table to be robust if a record exists only in one
+          $builder->where("e.employee_code = '{$empCode}' OR c.emp_code = '{$empCode}'");
+          $query = $builder->get();
+          return $query->getResultArray();
+     }
 
 
      protected function fillDefaults(array $data)
@@ -154,6 +222,25 @@ class NewUserModel extends Model
                ->first();
      }
 
+     public function getDoctorsAllowedForAssessment($empId = null)
+     {
+          $builder = $this->where('emp_type', 'DOCTOR')->where('is_assessment', 'Y');
+          // If empId is provided, return only that doctor 
+          if ($empId !== null) {
+               $builder->where('emp_id', $empId);
+          }
+          return $builder->findAll();
+     }
+
+     public function getDoctorsAllowedForRenewal($empId = null)
+     {
+          $builder = $this->where('emp_type', 'DOCTOR')->where('is_renewal', 'Y');
+          // If empId is provided, return only that doctor 
+          if ($empId !== null) {
+               $builder->where('emp_id', $empId);
+          }
+          return $builder->findAll();
+     }
 
 
      /**
@@ -171,8 +258,16 @@ class NewUserModel extends Model
       */
      public function searchEmployees($searchTerm)
      {
-          return $this->like('employee_name', $searchTerm)
+          return $this->groupStart()
+               ->like('employee_name', $searchTerm)
                ->orLike('employee_code', $searchTerm)
+               ->orLike('email', $searchTerm)
+               ->orLike('mobile', $searchTerm)
+               ->orLike('emp_type', $searchTerm)
+               ->orLike('designation', $searchTerm)
+               ->orLike('department', $searchTerm)
+               ->orLike('position', $searchTerm)
+               ->groupEnd()
                ->where('status', 'A')
                ->findAll();
      }

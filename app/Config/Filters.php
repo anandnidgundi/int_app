@@ -73,6 +73,7 @@ class Filters extends BaseFilters
                // 'honeypot',
                // 'csrf',
                // 'invalidchars',
+               'cors', // Ensure CORS headers are added for all requests (helps during development)
           ],
           'after' => [
                // 'honeypot',

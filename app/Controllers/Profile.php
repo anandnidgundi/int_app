@@ -7,6 +7,7 @@ use CodeIgniter\API\ResponseTrait;
 use App\Models\UserModel;
 use App\Models\NewEmployeeMasterModel;
 use App\Services\JwtService;
+use App\Models\NewUserModel;
 
 class Profile extends BaseController
 {
@@ -14,21 +15,25 @@ class Profile extends BaseController
      protected $jwtService;
      protected $userModel;
      protected $newEmployeeMasterModel;
-
+     protected $newUserModel;
      public function __construct()
      {
           $this->jwtService = new JwtService();
           $this->userModel = new UserModel();
           $this->newEmployeeMasterModel = new NewEmployeeMasterModel();
+          $this->newUserModel = new NewUserModel();
      }
 
      public function user_profile()
      {
           $userDetails = $this->validateAuthorization();
-          if (isset($userDetails['error'])) {
-               return $this->fail($userDetails['error'], $userDetails['status']);
+          // If validateAuthorization returned a Response object (error), forward it
+          if ($userDetails instanceof \CodeIgniter\HTTP\ResponseInterface) {
+               return $userDetails;
           }
-          $emp_code = $userDetails['user_code'];
+
+          // Support both object and array return shapes
+          $emp_code = is_array($userDetails) ? ($userDetails['user_code'] ?? $userDetails['emp_code'] ?? null) : ($userDetails->user_code ?? $userDetails->emp_code ?? null);
 
           $user = $this->newEmployeeMasterModel->getEmployeeByCode($emp_code);
           if (!$user) {
@@ -45,11 +50,19 @@ class Profile extends BaseController
      public function user_profile_new()
      {
           $userDetails = $this->validateAuthorization();
-          if (isset($userDetails['error'])) {
-               return $this->fail($userDetails['error'], $userDetails['status']);
+          // If validateAuthorization returned a Response object (error), forward it
+          if ($userDetails instanceof \CodeIgniter\HTTP\ResponseInterface) {
+               return $userDetails;
           }
-          $emp_code = $userDetails['user_code'];
-          $role = $userDetails['role'];
+
+          // Support both object and array return shapes
+          if (is_array($userDetails)) {
+               $emp_code = $userDetails['user_code'] ?? $userDetails['emp_code'] ?? null;
+               $role = $userDetails['role'] ?? null;
+          } else {
+               $emp_code = $userDetails->user_code ?? $userDetails->emp_code ?? null;
+               $role = $userDetails->role ?? null;
+          }
           $user = $this->newEmployeeMasterModel->getEmployeeByCodeNew($emp_code, $role);
           if (!$user) {
                return $this->failNotFound('User not found');
@@ -60,8 +73,8 @@ class Profile extends BaseController
                'data' => $user
           ]);
      }
- 
- 
+
+
      public function index()
      {
           //log_message( 'info', 'Profile API called' );

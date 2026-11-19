@@ -87,7 +87,9 @@ class NewEmployeeMasterModel extends Model
           'is_randr',
           'isPETCTadmin',
           'is_radiology_doctor',
-          'is_QAD'
+          'is_QAD',
+          'is_hrms_doct',
+          'sub_dept'
      ];
 
      protected $useTimestamps = false;
@@ -125,6 +127,11 @@ class NewEmployeeMasterModel extends Model
                if (!array_key_exists($col, $fields) || $fields[$col] === null) {
                     $fields[$col] = $val;
                }
+          }
+
+          // Always keep HRMS doctor flag enabled on create and update.
+          if (in_array('is_hrms_doct', $this->allowedFields, true)) {
+               $fields['is_hrms_doct'] = 'Y';
           }
 
           // Ensure created_on is set if not provided
@@ -177,6 +184,7 @@ class NewEmployeeMasterModel extends Model
                     ->getRowArray();
 
                $emp_id = isset($userDetails['emp_id']) ? $userDetails['emp_id'] : null;
+               $defaultShift = isset($userDetails['shift_description']) ? $userDetails['shift_description'] : null;
                if ($emp_id) {
                     // Get list of documents
                     $documents = $defaultDB->table('employee_documents')
@@ -197,10 +205,28 @@ class NewEmployeeMasterModel extends Model
                          ->get()
                          ->getResultArray();
                     $userDetails['qualification'] = $qualification;
+
+                    // get shift details use table doctors_shift_master for doctors and employee_shifts for non-doctors, join with shifts table to get shift name
+                    if (isset($userDetails['emp_type']) && $userDetails['emp_type'] == 'DOCTOR') {
+                         $shiftDetails = $defaultDB->table('doctors_shift_master as dsm')
+                              ->select('dsm.* ')
+                              ->where('dsm.shift_name', $defaultShift)
+                              ->get()
+                              ->getResultArray();
+                         $userDetails['shift_details'] = $shiftDetails;
+                    } else {
+                         $shiftDetails = $defaultDB->table('shiftslist as es')
+                              ->select('es.*')
+                              ->where('es.ShiftName', $defaultShift)
+                              ->get()
+                              ->getResultArray();
+                         $userDetails['shift_details'] = $shiftDetails;
+                    }
                } else {
                     $userDetails['documents'] = [];
                     $userDetails['experience'] = [];
                     $userDetails['qualification'] = [];
+                    $userDetails['shift_details'] = [];
                }
           }
 

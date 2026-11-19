@@ -10,16 +10,16 @@
 
 $minPhpVersion = '8.1'; // If you update this, don't forget to update `spark`.
 if (version_compare(PHP_VERSION, $minPhpVersion, '<')) {
-    $message = sprintf(
-        'Your PHP version must be %s or higher to run CodeIgniter. Current version: %s',
-        $minPhpVersion,
-        PHP_VERSION
-    );
+     $message = sprintf(
+          'Your PHP version must be %s or higher to run CodeIgniter. Current version: %s',
+          $minPhpVersion,
+          PHP_VERSION
+     );
 
-    header('HTTP/1.1 503 Service Unavailable.', true, 503);
-    echo $message;
+     header('HTTP/1.1 503 Service Unavailable.', true, 503);
+     echo $message;
 
-    exit(1);
+     exit(1);
 }
 
 /*
@@ -33,7 +33,7 @@ define('FCPATH', __DIR__ . DIRECTORY_SEPARATOR);
 
 // Ensure the current directory is pointing to the front controller's directory
 if (getcwd() . DIRECTORY_SEPARATOR !== FCPATH) {
-    chdir(FCPATH);
+     chdir(FCPATH);
 }
 
 /*
@@ -53,6 +53,19 @@ require FCPATH . '../app/Config/Paths.php';
 $paths = new Config\Paths();
 
 // LOAD THE FRAMEWORK BOOTSTRAP FILE
+// Add permissive CORS headers early so preflight (OPTIONS) requests
+// and direct API calls from the frontend receive the required headers.
+if (!headers_sent()) {
+     header('Access-Control-Allow-Origin: *');
+     header('Access-Control-Allow-Methods: GET, POST, OPTIONS, PUT, DELETE');
+     header('Access-Control-Allow-Headers: Content-Type, Authorization, X-Requested-With, Accept');
+}
+// Handle preflight OPTIONS requests immediately
+if (isset($_SERVER['REQUEST_METHOD']) && strtoupper($_SERVER['REQUEST_METHOD']) === 'OPTIONS') {
+     http_response_code(200);
+     exit;
+}
+
 require $paths->systemDirectory . '/Boot.php';
 
 exit(CodeIgniter\Boot::bootWeb($paths));
