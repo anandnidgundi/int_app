@@ -524,6 +524,178 @@ class DutyRosterModel extends Model
           ];
      }
 
+     public function getEmployeesAttendance(array $employees, $selectedMonth, $selectedToMonth = null)
+     {
+          if (empty($employees)) {
+               return [];
+          }
+
+          $dateParts = explode('-', $selectedMonth);
+          if (count($dateParts) === 2) {
+               $startOfMonth = sprintf('%04d-%02d-01', (int)$dateParts[0], (int)$dateParts[1]);
+          } else {
+               $startOfMonth = date('Y-m-01');
+          }
+
+          $toDateParts = explode('-', $selectedToMonth ?: $selectedMonth);
+          if (count($toDateParts) === 2) {
+               $endOfMonth = date('Y-m-t', strtotime(sprintf('%04d-%02d-01', (int)$toDateParts[0], (int)$toDateParts[1])));
+          } else {
+               $endOfMonth = date('Y-m-t', strtotime($startOfMonth));
+          }
+
+          $endExclusive = (new \DateTime($endOfMonth))->modify('+1 day')->format('Y-m-d 00:00:00');
+          $period = new \DatePeriod(
+               new \DateTime($startOfMonth),
+               new \DateInterval('P1D'),
+               new \DateTime($endExclusive)
+          );
+          $allDates = [];
+          foreach ($period as $date) {
+               $allDates[] = $date->format('Y-m-d');
+          }
+
+          $employeeCodes = array_column($employees, 'employee_code');
+          $employeeIds = array_column($employees, 'emp_id');
+          $secondaryDB = \Config\Database::connect('secondary');
+          $defaultDB = \Config\Database::connect('default');
+
+          $punchRows = $secondaryDB->table('new_punch_list')
+               ->select('UserId')
+               ->select('DATE(LogDate) as date', false)
+               ->select('MIN(LogDate) as punch_in', false)
+               ->select('MAX(LogDate) as punch_out', false)
+               ->select('GROUP_CONCAT(LogDate ORDER BY LogDate ASC) as all_punches', false)
+               ->whereIn('UserId', $employeeCodes)
+               ->where('LogDate >=', $startOfMonth . ' 00:00:00')
+               ->where('LogDate <', $endExclusive)
+               ->groupBy('UserId')
+               ->groupBy('DATE(LogDate)', false)
+               ->orderBy('UserId', 'ASC')
+               ->orderBy('date', 'ASC')
+               ->get()
+               ->getResultArray();
+
+          $punchesByEmployee = [];
+          foreach ($punchRows as $row) {
+               $punchesByEmployee[$row['UserId']][$row['date']] = [
+                    'date' => $row['date'],
+                    'punch_in' => $row['punch_in'],
+                    'punch_out' => $row['punch_out'],
+                    'all_punches' => $row['all_punches'] ? explode(',', $row['all_punches']) : []
+               ];
+          }
+
+          $holidays = $defaultDB->table('holiday')
+               ->select('date as holiday_date, holiday as holiday_name')
+               ->where('date >=', $startOfMonth)
+               ->where('date <=', $endOfMonth)
+               ->where('status', 'A')
+               ->get()
+               ->getResultArray();
+
+          $rosterRows = $defaultDB->table('duty_roster dr')
+               ->select('dr.emp_id, dr.attendance_date, dr.custom_weekoff_date,
+                    shiftslist.id as shift_id,
+                    shiftslist.ShiftName as shift_name,
+                    shiftslist.ShiftStart as in_time,
+                    shiftslist.ShiftEnd as out_time,
+                    shiftslist.WorkingsHoursToBeConsiderdFullDay as total_hours,
+                    shiftslist.WorkingsHoursToBeConsiderdHalfDay,
+                    shiftslist.late_login_applicable,
+                    shiftslist.emp_type,
+                    shiftslist.status as shift_status,
+                    dr.createdBy, dr.createdDTM, dr.updatedBy, dr.updatedDTM')
+               ->join('shiftslist', 'shiftslist.id = dr.shift_id', 'left')
+               ->whereIn('dr.emp_id', $employeeIds)
+               ->where('dr.attendance_date >=', $startOfMonth)
+               ->where('dr.attendance_date <=', $endOfMonth)
+               ->orderBy('dr.emp_id', 'ASC')
+               ->orderBy('dr.attendance_date', 'ASC')
+               ->get()
+               ->getResultArray();
+
+          $rostersByEmployee = [];
+          foreach ($rosterRows as $row) {
+               $employeeId = $row['emp_id'];
+               unset($row['emp_id']);
+               $rostersByEmployee[$employeeId][] = $row;
+          }
+
+          $attendanceByEmployee = [];
+          $totalDays = count($allDates);
+          foreach ($employees as $employee) {
+               $employeeId = $employee['emp_id'];
+               $employeeCode = $employee['employee_code'];
+               $employeeType = $employee['emp_type'] ?? 'CONTRACTUAL_EMPLOYEE';
+               $employeePunches = $punchesByEmployee[$employeeCode] ?? [];
+               $dutyRosterData = $rostersByEmployee[$employeeId] ?? [];
+
+               $rosterMap = [];
+               foreach ($dutyRosterData as $roster) {
+                    $rosterMap[$roster['attendance_date']] = $roster;
+               }
+
+               $days = [];
+               foreach ($allDates as $date) {
+                    $punches = $employeePunches[$date] ?? null;
+                    $dayData = [
+                         'date' => $date,
+                         'punch_in' => $punches['punch_in'] ?? null,
+                         'punch_out' => $punches['punch_out'] ?? null,
+                         'all_punches' => $punches['all_punches'] ?? [],
+                         'shift_total_minutes' => 0,
+                         'worked_seconds' => 0,
+                         'shortfall_seconds' => 0,
+                         'shortfall_hours' => '00:00:00',
+                         'has_shortfall' => false
+                    ];
+
+                    if ($dayData['punch_in'] && $dayData['punch_out'] && isset($rosterMap[$date])) {
+                         $roster = $rosterMap[$date];
+                         $workedSeconds = (new \DateTime($dayData['punch_out']))->getTimestamp()
+                              - (new \DateTime($dayData['punch_in']))->getTimestamp();
+                         $shiftTotalSeconds = (float)($roster['total_hours'] ?? 0) * 3600;
+                         $shortfallSeconds = max(0, $shiftTotalSeconds - $workedSeconds);
+
+                         $dayData['worked_seconds'] = (int)$workedSeconds;
+                         $dayData['shortfall_seconds'] = (int)$shortfallSeconds;
+                         $dayData['shortfall_hours'] = $this->minutesToHMS($shortfallSeconds);
+                         $dayData['has_shortfall'] = $shortfallSeconds > 0;
+                    }
+
+                    $days[] = $dayData;
+               }
+
+               $attendanceByEmployee[$employeeId] = [
+                    'month_range' => [
+                         'start' => $startOfMonth,
+                         'end' => $endOfMonth,
+                         'start_year' => (int)date('Y', strtotime($startOfMonth)),
+                         'start_month' => (int)date('n', strtotime($startOfMonth)),
+                         'end_year' => (int)date('Y', strtotime($endOfMonth)),
+                         'end_month' => (int)date('n', strtotime($endOfMonth)),
+                         'start_month_name' => date('F', strtotime($startOfMonth)),
+                         'end_month_name' => date('F', strtotime($endOfMonth))
+                    ],
+                    'attendance' => [
+                         'present_days' => count($employeePunches),
+                         'absent_days' => $totalDays - count($employeePunches),
+                         'total_days' => $totalDays
+                    ],
+                    'employee_info' => [
+                         'week_off' => $employee['week_off'] ?: 'Sunday',
+                         'emp_type' => $employeeType
+                    ],
+                    'holidays' => $holidays,
+                    'days' => $days,
+                    'duty_roster' => $dutyRosterData
+               ];
+          }
+
+          return $attendanceByEmployee;
+     }
+
 
 
      public function getEmployeeAttendanceWithSplitShift($employee_code, $selectedMonth, $selectedToMonth = null)

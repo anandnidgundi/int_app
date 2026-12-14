@@ -1,0 +1,124 @@
+[16-Nov-2024 16:18:17 Asia/Kolkata] PHP Fatal error:  Cannot use empty array elements in arrays in /home/vdcapp2/public_html/checklist.vdcapp.in/backend/app/Config/Database.php on line 32
+[16-Nov-2024 16:18:35 Asia/Kolkata] PHP Fatal error:  Cannot use empty array elements in arrays in /home/vdcapp2/public_html/checklist.vdcapp.in/backend/app/Config/Database.php on line 32
+[16-Nov-2024 16:18:59 Asia/Kolkata] PHP Fatal error:  Cannot use empty array elements in arrays in /home/vdcapp2/public_html/checklist.vdcapp.in/backend/app/Config/Database.php on line 32
+[03-Feb-2025 12:14:38 Asia/Kolkata] PHP Fatal error:  Constant expression contains invalid operations in /home/vdcapp2/public_html/checklist.vdcapp.in/backend/app/Config/Filters.php on line 33
+[03-Feb-2025 12:17:20 Asia/Kolkata] PHP Fatal error:  Constant expression contains invalid operations in /home/vdcapp2/public_html/checklist.vdcapp.in/backend/app/Config/Filters.php on line 33
+[15-Apr-2025 14:09:28 Asia/Kolkata] PHP Fatal error:  Cannot declare class App\Controllers\DieselConsumption, because the name is already in use in /home/vdcapp2/public_html/checklist.vdcapp.in/backend/app/Models/DieselConsumptionModel.php on line 12
+[15-Apr-2025 14:09:36 Asia/Kolkata] PHP Fatal error:  Cannot declare class App\Controllers\DieselConsumption, because the name is already in use in /home/vdcapp2/public_html/checklist.vdcapp.in/backend/app/Models/DieselConsumptionModel.php on line 12
+[15-Apr-2025 14:09:41 Asia/Kolkata] PHP Fatal error:  Cannot declare class App\Controllers\DieselConsumption, because the name is already in use in /home/vdcapp2/public_html/checklist.vdcapp.in/backend/app/Models/DieselConsumptionModel.php on line 12
+[15-Apr-2025 18:17:51 Asia/Kolkata] PHP Fatal error:  Namespace declaration statement has to be the very first statement or after any declare call in the script in /home/vdcapp2/public_html/checklist.vdcapp.in/backend/app/Models/BM_TasksModel.php on line 4
+[15-Apr-2025 18:37:54 Asia/Kolkata] PHP Fatal error:  Namespace declaration statement has to be the very first statement or after any declare call in the script in /home/vdcapp2/public_html/checklist.vdcapp.in/backend/app/Models/BM_TasksModel.php on line 4
+[15-Apr-2025 18:39:47 Asia/Kolkata] PHP Fatal error:  Namespace declaration statement has to be the very first statement or after any declare call in the script in /home/vdcapp2/public_html/checklist.vdcapp.in/backend/app/Models/BM_TasksModel.php on line 4
+[15-Apr-2025 18:39:53 Asia/Kolkata] PHP Fatal error:  Namespace declaration statement has to be the very first statement or after any declare call in the script in /home/vdcapp2/public_html/checklist.vdcapp.in/backend/app/Models/BM_TasksModel.php on line 4
+[16-Apr-2025 10:48:23 Asia/Kolkata] PHP Fatal error:  Namespace declaration statement has to be the very first statement or after any declare call in the script in /home/vdcapp2/public_html/checklist.vdcapp.in/backend/app/Models/BM_TasksModel.php on line 4
+[16-Apr-2025 10:48:38 Asia/Kolkata] PHP Fatal error:  Namespace declaration statement has to be the very first statement or after any declare call in the script in /home/vdcapp2/public_html/checklist.vdcapp.in/backend/app/Models/BM_TasksModel.php on line 4
+[16-Apr-2025 10:48:41 Asia/Kolkata] PHP Fatal error:  Namespace declaration statement has to be the very first statement or after any declare call in the script in /home/vdcapp2/public_html/checklist.vdcapp.in/backend/app/Models/BM_TasksModel.php on line 4
+[16-Apr-2025 10:48:50 Asia/Kolkata] PHP Fatal error:  Namespace declaration statement has to be the very first statement or after any declare call in the script in /home/vdcapp2/public_html/checklist.vdcapp.in/backend/app/Models/BM_TasksModel.php on line 4
+[29-Jul-2025 04:20:52 UTC] PHP Fatal error:  Uncaught Error: Class "Locale" not found in /home/vdcapp2/public_html/hrms.vdcapp.in/backend/vendor/codeigniter4/framework/system/I18n/TimeTrait.php:76
+Stack trace:
+#0 /home/vdcapp2/public_html/hrms.vdcapp.in/backend/vendor/codeigniter4/framework/system/I18n/TimeTrait.php(117): CodeIgniter\I18n\Time->__construct(NULL, NULL, NULL)
+#1 /home/vdcapp2/public_html/hrms.vdcapp.in/backend/vendor/codeigniter4/framework/system/HTTP/ResponseTrait.php(395): CodeIgniter\I18n\Time::now()
+#2 /home/vdcapp2/public_html/hrms.vdcapp.in/backend/vendor/codeigniter4/framework/system/HTTP/ResponseTrait.php(373): CodeIgniter\HTTP\Response->sendHeaders()
+#3 /home/vdcapp2/public_html/hrms.vdcapp.in/backend/vendor/codeigniter4/framework/system/Debug/ExceptionHandler.php(83): CodeIgniter\HTTP\Response->send()
+#4 /home/vdcapp2/public_html/hrms.vdcapp.in/backend/vendor/codeigniter4/framework/system/Debug/Exceptions.php(163): CodeIgniter\Debug\ExceptionHandler->handle(Object(Error), Object(CodeIgniter\HTTP\IncomingRequest), Object(CodeIgniter\HTTP\Response), 500, 1)
+#5 [internal function]: CodeIgniter\Debug\Exceptions->exceptionHandler(Object(Error))
+#6 {main}
+  thrown in /home/vdcapp2/public_html/hrms.vdcapp.in/backend/vendor/codeigniter4/framework/system/I18n/TimeTrait.php on line 76
+[29-Jul-2025 04:24:22 UTC] PHP Fatal error:  Uncaught Error: Class "Locale" not found in /home/vdcapp2/public_html/hrms.vdcapp.in/backend/vendor/codeigniter4/framework/system/I18n/TimeTrait.php:76
+Stack trace:
+#0 /home/vdcapp2/public_html/hrms.vdcapp.in/backend/vendor/codeigniter4/framework/system/I18n/TimeTrait.php(117): CodeIgniter\I18n\Time->__construct(NULL, NULL, NULL)
+#1 /home/vdcapp2/public_html/hrms.vdcapp.in/backend/vendor/codeigniter4/framework/system/HTTP/ResponseTrait.php(395): CodeIgniter\I18n\Time::now()
+#2 /home/vdcapp2/public_html/hrms.vdcapp.in/backend/vendor/codeigniter4/framework/system/HTTP/ResponseTrait.php(373): CodeIgniter\HTTP\Response->sendHeaders()
+#3 /home/vdcapp2/public_html/hrms.vdcapp.in/backend/vendor/codeigniter4/framework/system/Debug/ExceptionHandler.php(83): CodeIgniter\HTTP\Response->send()
+#4 /home/vdcapp2/public_html/hrms.vdcapp.in/backend/vendor/codeigniter4/framework/system/Debug/Exceptions.php(163): CodeIgniter\Debug\ExceptionHandler->handle(Object(Error), Object(CodeIgniter\HTTP\IncomingRequest), Object(CodeIgniter\HTTP\Response), 500, 1)
+#5 [internal function]: CodeIgniter\Debug\Exceptions->exceptionHandler(Object(Error))
+#6 {main}
+  thrown in /home/vdcapp2/public_html/hrms.vdcapp.in/backend/vendor/codeigniter4/framework/system/I18n/TimeTrait.php on line 76
+[29-Jul-2025 04:24:30 UTC] PHP Fatal error:  Uncaught Error: Class "Locale" not found in /home/vdcapp2/public_html/hrms.vdcapp.in/backend/vendor/codeigniter4/framework/system/I18n/TimeTrait.php:76
+Stack trace:
+#0 /home/vdcapp2/public_html/hrms.vdcapp.in/backend/vendor/codeigniter4/framework/system/I18n/TimeTrait.php(117): CodeIgniter\I18n\Time->__construct(NULL, NULL, NULL)
+#1 /home/vdcapp2/public_html/hrms.vdcapp.in/backend/vendor/codeigniter4/framework/system/HTTP/ResponseTrait.php(395): CodeIgniter\I18n\Time::now()
+#2 /home/vdcapp2/public_html/hrms.vdcapp.in/backend/vendor/codeigniter4/framework/system/HTTP/ResponseTrait.php(373): CodeIgniter\HTTP\Response->sendHeaders()
+#3 /home/vdcapp2/public_html/hrms.vdcapp.in/backend/vendor/codeigniter4/framework/system/Debug/ExceptionHandler.php(83): CodeIgniter\HTTP\Response->send()
+#4 /home/vdcapp2/public_html/hrms.vdcapp.in/backend/vendor/codeigniter4/framework/system/Debug/Exceptions.php(163): CodeIgniter\Debug\ExceptionHandler->handle(Object(Error), Object(CodeIgniter\HTTP\IncomingRequest), Object(CodeIgniter\HTTP\Response), 500, 1)
+#5 [internal function]: CodeIgniter\Debug\Exceptions->exceptionHandler(Object(Error))
+#6 {main}
+  thrown in /home/vdcapp2/public_html/hrms.vdcapp.in/backend/vendor/codeigniter4/framework/system/I18n/TimeTrait.php on line 76
+[29-Jul-2025 04:26:27 UTC] PHP Fatal error:  Uncaught Error: Class "Locale" not found in /home/vdcapp2/public_html/hrms.vdcapp.in/backend/vendor/codeigniter4/framework/system/I18n/TimeTrait.php:76
+Stack trace:
+#0 /home/vdcapp2/public_html/hrms.vdcapp.in/backend/vendor/codeigniter4/framework/system/I18n/TimeTrait.php(117): CodeIgniter\I18n\Time->__construct(NULL, NULL, NULL)
+#1 /home/vdcapp2/public_html/hrms.vdcapp.in/backend/vendor/codeigniter4/framework/system/HTTP/ResponseTrait.php(395): CodeIgniter\I18n\Time::now()
+#2 /home/vdcapp2/public_html/hrms.vdcapp.in/backend/vendor/codeigniter4/framework/system/HTTP/ResponseTrait.php(373): CodeIgniter\HTTP\Response->sendHeaders()
+#3 /home/vdcapp2/public_html/hrms.vdcapp.in/backend/vendor/codeigniter4/framework/system/Debug/ExceptionHandler.php(83): CodeIgniter\HTTP\Response->send()
+#4 /home/vdcapp2/public_html/hrms.vdcapp.in/backend/vendor/codeigniter4/framework/system/Debug/Exceptions.php(163): CodeIgniter\Debug\ExceptionHandler->handle(Object(Error), Object(CodeIgniter\HTTP\IncomingRequest), Object(CodeIgniter\HTTP\Response), 500, 1)
+#5 [internal function]: CodeIgniter\Debug\Exceptions->exceptionHandler(Object(Error))
+#6 {main}
+  thrown in /home/vdcapp2/public_html/hrms.vdcapp.in/backend/vendor/codeigniter4/framework/system/I18n/TimeTrait.php on line 76
+[29-Jul-2025 04:26:53 UTC] PHP Fatal error:  Uncaught Error: Class "Locale" not found in /home/vdcapp2/public_html/hrms.vdcapp.in/backend/vendor/codeigniter4/framework/system/I18n/TimeTrait.php:76
+Stack trace:
+#0 /home/vdcapp2/public_html/hrms.vdcapp.in/backend/vendor/codeigniter4/framework/system/I18n/TimeTrait.php(117): CodeIgniter\I18n\Time->__construct(NULL, NULL, NULL)
+#1 /home/vdcapp2/public_html/hrms.vdcapp.in/backend/vendor/codeigniter4/framework/system/HTTP/ResponseTrait.php(395): CodeIgniter\I18n\Time::now()
+#2 /home/vdcapp2/public_html/hrms.vdcapp.in/backend/vendor/codeigniter4/framework/system/HTTP/ResponseTrait.php(373): CodeIgniter\HTTP\Response->sendHeaders()
+#3 /home/vdcapp2/public_html/hrms.vdcapp.in/backend/vendor/codeigniter4/framework/system/Debug/ExceptionHandler.php(83): CodeIgniter\HTTP\Response->send()
+#4 /home/vdcapp2/public_html/hrms.vdcapp.in/backend/vendor/codeigniter4/framework/system/Debug/Exceptions.php(163): CodeIgniter\Debug\ExceptionHandler->handle(Object(Error), Object(CodeIgniter\HTTP\IncomingRequest), Object(CodeIgniter\HTTP\Response), 500, 1)
+#5 [internal function]: CodeIgniter\Debug\Exceptions->exceptionHandler(Object(Error))
+#6 {main}
+  thrown in /home/vdcapp2/public_html/hrms.vdcapp.in/backend/vendor/codeigniter4/framework/system/I18n/TimeTrait.php on line 76
+[29-Jul-2025 04:27:09 UTC] PHP Fatal error:  Uncaught Error: Class "Locale" not found in /home/vdcapp2/public_html/hrms.vdcapp.in/backend/vendor/codeigniter4/framework/system/I18n/TimeTrait.php:76
+Stack trace:
+#0 /home/vdcapp2/public_html/hrms.vdcapp.in/backend/vendor/codeigniter4/framework/system/I18n/TimeTrait.php(117): CodeIgniter\I18n\Time->__construct(NULL, NULL, NULL)
+#1 /home/vdcapp2/public_html/hrms.vdcapp.in/backend/vendor/codeigniter4/framework/system/HTTP/ResponseTrait.php(395): CodeIgniter\I18n\Time::now()
+#2 /home/vdcapp2/public_html/hrms.vdcapp.in/backend/vendor/codeigniter4/framework/system/HTTP/ResponseTrait.php(373): CodeIgniter\HTTP\Response->sendHeaders()
+#3 /home/vdcapp2/public_html/hrms.vdcapp.in/backend/vendor/codeigniter4/framework/system/Debug/ExceptionHandler.php(83): CodeIgniter\HTTP\Response->send()
+#4 /home/vdcapp2/public_html/hrms.vdcapp.in/backend/vendor/codeigniter4/framework/system/Debug/Exceptions.php(163): CodeIgniter\Debug\ExceptionHandler->handle(Object(Error), Object(CodeIgniter\HTTP\IncomingRequest), Object(CodeIgniter\HTTP\Response), 500, 1)
+#5 [internal function]: CodeIgniter\Debug\Exceptions->exceptionHandler(Object(Error))
+#6 {main}
+  thrown in /home/vdcapp2/public_html/hrms.vdcapp.in/backend/vendor/codeigniter4/framework/system/I18n/TimeTrait.php on line 76
+[29-Jul-2025 04:30:23 UTC] PHP Fatal error:  Uncaught ArgumentCountError: DateTimeImmutable::__construct() expects at most 2 arguments, 3 given in /home/vdcapp2/public_html/hrms.vdcapp.in/backend/vendor/codeigniter4/framework/system/I18n/TimeTrait.php:117
+Stack trace:
+#0 /home/vdcapp2/public_html/hrms.vdcapp.in/backend/vendor/codeigniter4/framework/system/I18n/TimeTrait.php(117): DateTimeImmutable->__construct(NULL, NULL, NULL)
+#1 /home/vdcapp2/public_html/hrms.vdcapp.in/backend/vendor/codeigniter4/framework/system/HTTP/ResponseTrait.php(395): CodeIgniter\I18n\Time::now()
+#2 /home/vdcapp2/public_html/hrms.vdcapp.in/backend/vendor/codeigniter4/framework/system/HTTP/ResponseTrait.php(373): CodeIgniter\HTTP\Response->sendHeaders()
+#3 /home/vdcapp2/public_html/hrms.vdcapp.in/backend/vendor/codeigniter4/framework/system/Debug/ExceptionHandler.php(83): CodeIgniter\HTTP\Response->send()
+#4 /home/vdcapp2/public_html/hrms.vdcapp.in/backend/vendor/codeigniter4/framework/system/Debug/Exceptions.php(163): CodeIgniter\Debug\ExceptionHandler->handle(Object(Error), Object(CodeIgniter\HTTP\IncomingRequest), Object(CodeIgniter\HTTP\Response), 500, 1)
+#5 [internal function]: CodeIgniter\Debug\Exceptions->exceptionHandler(Object(Error))
+#6 {main}
+  thrown in /home/vdcapp2/public_html/hrms.vdcapp.in/backend/vendor/codeigniter4/framework/system/I18n/TimeTrait.php on line 117
+[29-Jul-2025 04:31:46 UTC] PHP Fatal error:  Uncaught Error: Class "Locale" not found in /home/vdcapp2/public_html/hrms.vdcapp.in/backend/vendor/codeigniter4/framework/system/I18n/TimeTrait.php:76
+Stack trace:
+#0 /home/vdcapp2/public_html/hrms.vdcapp.in/backend/vendor/codeigniter4/framework/system/I18n/TimeTrait.php(119): CodeIgniter\I18n\Time->__construct(NULL, NULL, NULL)
+#1 /home/vdcapp2/public_html/hrms.vdcapp.in/backend/vendor/codeigniter4/framework/system/HTTP/ResponseTrait.php(395): CodeIgniter\I18n\Time::now()
+#2 /home/vdcapp2/public_html/hrms.vdcapp.in/backend/vendor/codeigniter4/framework/system/HTTP/ResponseTrait.php(373): CodeIgniter\HTTP\Response->sendHeaders()
+#3 /home/vdcapp2/public_html/hrms.vdcapp.in/backend/vendor/codeigniter4/framework/system/Debug/ExceptionHandler.php(83): CodeIgniter\HTTP\Response->send()
+#4 /home/vdcapp2/public_html/hrms.vdcapp.in/backend/vendor/codeigniter4/framework/system/Debug/Exceptions.php(163): CodeIgniter\Debug\ExceptionHandler->handle(Object(Error), Object(CodeIgniter\HTTP\IncomingRequest), Object(CodeIgniter\HTTP\Response), 500, 1)
+#5 [internal function]: CodeIgniter\Debug\Exceptions->exceptionHandler(Object(Error))
+#6 {main}
+  thrown in /home/vdcapp2/public_html/hrms.vdcapp.in/backend/vendor/codeigniter4/framework/system/I18n/TimeTrait.php on line 76
+[29-Jul-2025 04:34:34 UTC] PHP Fatal error:  Uncaught Error: Class "Locale" not found in /home/vdcapp2/public_html/hrms.vdcapp.in/backend/vendor/codeigniter4/framework/system/Helpers/number_helper.php:140
+Stack trace:
+#0 /home/vdcapp2/public_html/hrms.vdcapp.in/backend/vendor/codeigniter4/framework/system/Helpers/number_helper.php(58): format_number(4.0, 2, NULL, Array)
+#1 /home/vdcapp2/public_html/hrms.vdcapp.in/backend/vendor/codeigniter4/framework/system/Debug/BaseExceptionHandler.php(154): number_to_size(4.0, 2)
+#2 /home/vdcapp2/public_html/hrms.vdcapp.in/backend/app/Views/errors/html/error_exception.php(409): CodeIgniter\Debug\BaseExceptionHandler::describeMemory(4194304)
+#3 /home/vdcapp2/public_html/hrms.vdcapp.in/backend/vendor/codeigniter4/framework/system/Debug/BaseExceptionHandler.php(266): include('/home/vdcapp2/p...')
+#4 /home/vdcapp2/public_html/hrms.vdcapp.in/backend/vendor/codeigniter4/framework/system/Debug/BaseExceptionHandler.php(269): CodeIgniter\Debug\BaseExceptionHandler->CodeIgniter\Debug\{closure}()
+#5 /home/vdcapp2/public_html/hrms.vdcapp.in/backend/vendor/codeigniter4/framework/system/Debug/ExceptionHandler.php(114): CodeIgniter\Debug\BaseExceptionHandler->render(Object(Error), 500, '/home/vdcapp2/p...')
+#6 /home/vdcapp2/public_html/hrms.vdcapp.in/backend/vendor/codeigniter4/framework/system/Debug/Exceptions.php(163): CodeIgniter\Debug\ExceptionHandler->handle(Object(Error), Object(CodeIgniter\HTTP\IncomingRequest), Object(CodeIgniter\HTTP\Response), 500, 1)
+#7 [internal function]: CodeIgniter\Debug\Exceptions->exceptionHandler(Object(Error))
+#8 {main}
+  thrown in /home/vdcapp2/public_html/hrms.vdcapp.in/backend/vendor/codeigniter4/framework/system/Helpers/number_helper.php on line 140
+[31-Jul-2025 11:38:34 Asia/Kolkata] PHP Fatal error:  Cannot redeclare App\Models\UserModel::getSbu() in /home/vdcapp2/public_html/hrms.vdcapp.in/backend/app/Models/UserModel.php on line 3280
+[31-Jul-2025 11:38:34 Asia/Kolkata] PHP Fatal error:  Cannot redeclare App\Models\UserModel::getSbu() in /home/vdcapp2/public_html/hrms.vdcapp.in/backend/app/Models/UserModel.php on line 3280
+[31-Jul-2025 11:40:19 Asia/Kolkata] PHP Fatal error:  Cannot redeclare App\Models\UserModel::getSbu() in /home/vdcapp2/public_html/hrms.vdcapp.in/backend/app/Models/UserModel.php on line 3280
+[31-Jul-2025 11:41:07 Asia/Kolkata] PHP Fatal error:  Cannot redeclare App\Models\UserModel::getSbu() in /home/vdcapp2/public_html/hrms.vdcapp.in/backend/app/Models/UserModel.php on line 3280
+[31-Jul-2025 11:46:07 Asia/Kolkata] PHP Fatal error:  Cannot redeclare App\Models\UserModel::getSbu() in /home/vdcapp2/public_html/hrms.vdcapp.in/backend/app/Models/UserModel.php on line 3280
+[31-Jul-2025 11:46:27 Asia/Kolkata] PHP Fatal error:  Cannot redeclare App\Models\UserModel::getSbu() in /home/vdcapp2/public_html/hrms.vdcapp.in/backend/app/Models/UserModel.php on line 3280
+[31-Jul-2025 11:46:32 Asia/Kolkata] PHP Fatal error:  Cannot redeclare App\Models\UserModel::getSbu() in /home/vdcapp2/public_html/hrms.vdcapp.in/backend/app/Models/UserModel.php on line 3280
+[31-Jul-2025 11:46:55 Asia/Kolkata] PHP Fatal error:  Cannot redeclare App\Models\UserModel::getSbu() in /home/vdcapp2/public_html/hrms.vdcapp.in/backend/app/Models/UserModel.php on line 3280
+[31-Jul-2025 11:47:35 Asia/Kolkata] PHP Fatal error:  Cannot redeclare App\Models\UserModel::getSbu() in /home/vdcapp2/public_html/hrms.vdcapp.in/backend/app/Models/UserModel.php on line 3280
+[13-Aug-2025 17:07:11 Asia/Kolkata] PHP Fatal error:  Cannot redeclare App\Controllers\User::deleteClusterById() in /home/vdcapp2/public_html/internalhrms.vdcapp.in/backend/app/Controllers/User.php on line 2711
+[13-Aug-2025 17:07:44 Asia/Kolkata] PHP Fatal error:  Cannot redeclare App\Controllers\User::deleteClusterById() in /home/vdcapp2/public_html/internalhrms.vdcapp.in/backend/app/Controllers/User.php on line 2711
+[16-Aug-2025 14:51:59 Asia/Kolkata] PHP Fatal error:  Allowed memory size of 134217728 bytes exhausted (tried to allocate 25182208 bytes) in /home/vdcapp2/public_html/internalhrms.vdcapp.in/backend/vendor/codeigniter4/framework/system/Database/MySQLi/Connection.php on line 312
+[16-Aug-2025 14:53:39 Asia/Kolkata] PHP Fatal error:  Allowed memory size of 134217728 bytes exhausted (tried to allocate 25182208 bytes) in /home/vdcapp2/public_html/internalhrms.vdcapp.in/backend/vendor/codeigniter4/framework/system/Database/MySQLi/Connection.php on line 312
+[16-Aug-2025 14:57:11 Asia/Kolkata] PHP Fatal error:  Allowed memory size of 134217728 bytes exhausted (tried to allocate 25182208 bytes) in /home/vdcapp2/public_html/internalhrms.vdcapp.in/backend/vendor/codeigniter4/framework/system/Database/MySQLi/Connection.php on line 312
+[19-Aug-2025 14:53:04 Asia/Kolkata] PHP Fatal error:  Cannot use temporary expression in write context in /home/vdcapp2/public_html/internalhrms.vdcapp.in/backend/app/Models/UserModel.php on line 4277
+[20-Aug-2025 14:27:37 Asia/Kolkata] PHP Fatal error:  Cannot redeclare App\Controllers\User::updateDoc() in /home/vdcapp2/public_html/internalhrms.vdcapp.in/backend/app/Controllers/User.php on line 3919

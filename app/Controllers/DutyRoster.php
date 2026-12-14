@@ -2197,7 +2197,7 @@ class DutyRoster extends BaseController
 
                // Fetch contractual employees from employees table
                $employees = $db->table('employees')
-                    ->select('emp_id, employee_code, employee_name, emp_type, department, designation, location_name, shift_description')
+                    ->select('emp_id, employee_code, employee_name, emp_type, department, designation, location_name, shift_description, week_off')
                     ->where('emp_type', 'CONTRACTUAL_EMPLOYEE')
                     ->where('status', 'A')
                     ->where('isDeleted', 'N')
@@ -2213,11 +2213,12 @@ class DutyRoster extends BaseController
 
                $allAttendanceData = [];
                $totalRecords = 0;
+               $attendanceByEmployee = $dutyRosterModel->getEmployeesAttendance($employees, $selectedMonth, $selectedToMonth);
 
-               // Fetch attendance for each employee
+               // Build response from the batched attendance data
                foreach ($employees as $employee) {
                     $employeeCode = $employee['employee_code'];
-                    $attendanceData = $dutyRosterModel->getEmployeeAttendance($employeeCode, $selectedMonth, $selectedToMonth);
+                    $attendanceData = $attendanceByEmployee[$employee['emp_id']] ?? null;
 
                     if ($attendanceData && !empty($attendanceData)) {
                          $allAttendanceData[] = [
